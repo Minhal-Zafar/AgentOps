@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentOps: a Kubernetes incident agent, tested on a real cluster</title>
+<meta name="description" content="A LangGraph plan-act-reflect agent that fixes faults on a real 3-node kind cluster, with every change held for human approval. 35 injected scenarios, every run replayed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Geist+Mono:wght@400;500;700&family=Instrument+Serif&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top" id="top-bar">
+  <button class="menu-pill" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span></button>
+  <a class="mark-small" href="#hero" aria-label="AgentOps, back to top">AgentOps</a>
+  <nav class="icon-nav" aria-label="Sections">
+    <a href="#replays" class="ipill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="ilabel">Replays</span></a>
+    <a href="#eval" class="ipill"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="11" r="2"/><circle cx="8" cy="6" r="2"/><circle cx="12" cy="9" r="2"/></svg><span class="ilabel">Eval</span></a>
+    <a href="#how" class="ipill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8Z"/></svg><span class="ilabel">How it works</span></a>
+    <a href="#scenarios" class="ipill"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2" rx="1"/><rect x="2" y="7" width="12" height="2" rx="1"/><rect x="2" y="11" width="12" height="2" rx="1"/></svg><span class="ilabel">Scenarios</span></a>
+    <a href="https://github.com/Minhal-Zafar/AgentOps" class="ipill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 1.5 8 5 12M11 4l3.5 4L11 12" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg><span class="ilabel">Code</span></a>
+  </nav>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <a href="#replays">Replays</a><a href="#eval">Eval</a><a href="#how">How it works</a><a href="#scenarios">All scenarios</a><a href="#stack">Stack &amp; limits</a>
+</div>
+
+<div class="placeholder-banner" id="placeholder-banner" hidden>
+  <strong>Placeholder results.</strong> Layout preview only: the eval numbers on this page are invented.
+  The replays are real recorded transcripts.
+</div>
+
+<main>
+  <section class="hero" id="hero">
+    <h1 class="mark" id="mark">AgentOps</h1>
+    <div class="hero-row">
+      <p class="tagline">Incident-response agents,<br><span>tested on a real cluster.</span></p>
+      <a class="featured" id="featured" href="#replays"></a>
+    </div>
+  </section>
+
+  <section class="frame-wrap" aria-label="The test cluster">
+    <div class="frame">
+      <span class="fw t1">Plan</span><span class="dot d1"></span><span class="fw t2">Act</span><span class="dot d2"></span><span class="fw t3">Approve</span>
+      <span class="fw b1">Reflect</span><span class="dot d3"></span><span class="fw b2">Verify</span><span class="dot d4"></span><span class="fw b3">Replay</span>
+      <span class="fw c1">Crashloop</span><span class="fw c2">RBAC</span><span class="fw c3">Drain</span><span class="fw c4">Taint</span>
+      <span class="fw l1">kind</span><span class="fw l2">3 nodes</span><span class="fw r1">35 faults</span><span class="fw r2">Human gate</span>
+      <svg class="cluster" viewBox="0 0 1000 600" role="img" aria-labelledby="cluster-title">
+        <title id="cluster-title">The test cluster: one control-plane node and two workers running pods; one worker pod is failing.</title>
+        <defs>
+          <clipPath id="lens"><circle cx="330" cy="300" r="296"/><circle cx="670" cy="300" r="296"/></clipPath>
+          <radialGradient id="glow" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#9c5a26"/><stop offset=".55" stop-color="#3a3f10"/><stop offset="1" stop-color="#243308"/></radialGradient>
+        </defs>
+        <g clip-path="url(#lens)">
+          <rect width="1000" height="600" fill="url(#glow)"/>
+          <g class="node" transform="translate(140 190)"><rect width="220" height="190" rx="22"/><text x="20" y="36">control-plane</text>
+            <circle cx="50" cy="100" r="13"/><circle cx="95" cy="100" r="13"/><circle cx="140" cy="100" r="13"/><circle cx="50" cy="145" r="13"/></g>
+          <g class="node" transform="translate(390 190)"><rect width="220" height="190" rx="22"/><text x="20" y="36">worker</text>
+            <circle cx="50" cy="100" r="13" class="ok"/><circle cx="95" cy="100" r="13" class="ok"/><circle cx="140" cy="100" r="13" class="bad"/><circle cx="185" cy="100" r="13" class="ok"/><circle cx="50" cy="145" r="13" class="ok"/></g>
+          <g class="node" transform="translate(640 190)"><rect width="220" height="190" rx="22"/><text x="20" y="36">worker2</text>
+            <circle cx="50" cy="100" r="13" class="ok"/><circle cx="95" cy="100" r="13" class="ok"/><circle cx="140" cy="100" r="13" class="ok"/><circle cx="50" cy="145" r="13" class="ok"/><circle cx="95" cy="145" r="13" class="ok"/></g>
+          <path class="probe" d="M500 470 C 520 420, 540 330, 530 290"/>
+          <text class="agent" x="500" y="505" text-anchor="middle">agent</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="intro" id="replays">
+    <p class="eyebrow"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Replays</p>
+    <p class="statement">We break a real Kubernetes cluster on purpose, hand the incident to an agent, and record every step it takes, including each change it had to ask permission for.</p>
+    <a class="pill-btn" href="#eval">See the eval <i></i></a>
+  </section>
+
+  <section class="work wrap">
+    <div id="cards"></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="wrap">
+    <div class="panel" id="eval">
+      <div class="panel-head">
+        <div><p class="kicker">Evaluation · <span id="model-name"></span></p><h2>Plan-act vs reflect</h2></div>
+        <ul class="legend"><li><i class="pa"></i>Plan → act</li><li><i class="rf"></i>Plan → act → reflect</li></ul>
+      </div>
+      <div class="rule"><span>35 scenarios</span></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="dots" id="dots" aria-label="Each scenario, by group. Filled dot = passed, ring = failed."></div>
+      <p class="panel-note">Filled dot: the scenario's health check passed after the run (and, for trap scenarios, the agent changed nothing). Ring: it failed. Every write was held for approval in both modes.</p>
+      <div class="tip" id="tip" role="status" hidden></div>
+    </div>
+  </section>
+
+  <section class="intro" id="how">
+    <p class="eyebrow"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8 8 14.5 1.5 8Z"/></svg>How it works</p>
+    <p class="statement">Four stages, run as a LangGraph state machine. Nothing touches the cluster until a person says yes.</p>
+    <a class="pill-btn" href="#scenarios">All scenarios <i></i></a>
+  </section>
+
+  <section class="caps wrap">
+    <details class="cap"><summary><svg class="cap-icon" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40"/><circle cx="42" cy="42" r="28" stroke-dasharray="4 4"/><circle cx="42" cy="42" r="14" stroke-dasharray="4 4"/></svg><span class="cap-title">Plan</span><span class="cap-tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+      <p>The model reads the incident report and writes a short investigation plan before it may call a tool. That plan is kept in the transcript, so a replay shows what the agent meant to do as well as what it did.</p></details>
+    <details class="cap"><summary><svg class="cap-icon" viewBox="0 0 84 84" aria-hidden="true"><circle cx="28" cy="28" r="18"/><circle cx="56" cy="28" r="18"/><circle cx="28" cy="56" r="18"/><circle cx="56" cy="56" r="18"/><rect x="28" y="28" width="28" height="28" class="fill"/></svg><span class="cap-title">Act</span><span class="cap-tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+      <p>14 typed tools. Read tools (get, describe, logs, events, a Kubernetes docs search over HybridRAG, and per-run notes in Redis) run freely. kubectl only ever targets the kind cluster, with every name validated, and secret values are never readable.</p></details>
+    <details class="cap"><summary><svg class="cap-icon" viewBox="0 0 84 84" aria-hidden="true"><rect x="12" y="12" width="60" height="60" rx="14"/><path d="M28 43l10 10 19-22" fill="none"/></svg><span class="cap-title">Approve</span><span class="cap-tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+      <p>Write tools (patch, apply, delete, scale, rollout, cordon/drain, taint) pause the graph with a LangGraph interrupt. The state is checkpointed in Postgres, so the run can wait for a person, then resume in another process through the FastAPI + Celery service.</p></details>
+    <details class="cap"><summary><svg class="cap-icon" viewBox="0 0 84 84" aria-hidden="true"><ellipse cx="42" cy="22" rx="32" ry="10"/><ellipse cx="42" cy="42" rx="32" ry="10" class="fill"/><ellipse cx="42" cy="62" rx="32" ry="10"/><path d="M42 8v68" stroke-dasharray="3 3"/></svg><span class="cap-title">Reflect</span><span class="cap-tile" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg></span></summary>
+      <p>In reflect mode the agent must check its own work against fresh tool output before it may finish, and go back if something is missing. The eval compares it with plain plan-act on the same 35 scenarios.</p></details>
+  </section>
+
+  <section class="intro" id="scenarios">
+    <p class="eyebrow"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2" rx="1"/><rect x="2" y="7" width="12" height="2" rx="1"/><rect x="2" y="11" width="12" height="2" rx="1"/></svg>All scenarios</p>
+    <p class="statement">Every fault is injected into its own namespace, checked, handed to the agent, checked again and reset.</p>
+  </section>
+  <section class="wrap">
+    <div class="chips" id="chips" role="tablist" aria-label="Filter by group"></div>
+    <ul class="rows" id="all-rows"></ul>
+  </section>
+
+  <section class="about wrap" id="stack">
+    <div class="blob" aria-hidden="true"><span>kind · LangGraph · Gemini · Postgres · Redis · Celery · FastAPI</span></div>
+    <div>
+      <p class="eyebrow left"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="3" rx="1"/><rect x="2" y="9" width="12" height="3" rx="1"/></svg>Stack &amp; limits</p>
+      <h2 class="serif-h">An agent is only as trustworthy as the gate in front of it.</h2>
+      <p>Python, LangGraph, Gemini 3.5 Flash-Lite, Kubernetes in kind (1 control-plane + 2 workers), PostgreSQL for checkpoints and the run log, Redis for the Celery queue, per-run notes, a shared rate limit and the docs cache, FastAPI + Celery for the approval service.</p>
+      <p class="muted">Limits: one run per scenario and mode, so a single pass or fail can flip on a rerun. The faults are realistic but planted, and each one is known to the scenario author. The free model tier caps how long runs can be.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p class="mark-foot">AgentOps</p>
+  <div class="foot-links"><a href="https://github.com/Minhal-Zafar/AgentOps">Code</a><a href="https://github.com/Minhal-Zafar">GitHub</a><a href="https://www.linkedin.com/in/minhal-zafar/">LinkedIn</a></div>
+  <p class="muted small">Built by Minhal Zafar.</p>
+</footer>
+
+<dialog class="replay" id="replay" aria-labelledby="replay-title">
+  <div class="replay-head">
+    <div><p class="kicker" id="replay-meta"></p><h3 id="replay-title"></h3></div>
+    <button class="close" id="replay-close" aria-label="Close replay">×</button>
+  </div>
+  <div class="replay-body" id="replay-body"></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
