@@ -255,9 +255,25 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .wrap { padding: 0 16px; }
   .top { padding: 14px; } .mark-small { display: none; } .icon-nav .ipill:nth-child(n+4) { display: none; }
   .hero { padding: 110px 16px 32px; } .hero-row { flex-direction: column; align-items: flex-start; }
-  .row, #all-rows .row { grid-template-columns: 84px 1fr auto; gap: 16px; } .row .thumb, #all-rows .thumb { height: 64px; } .row .res { grid-column: 2 / 4; }
+  .row, #all-rows .row { grid-template-columns: 72px 1fr auto; gap: 8px 14px; }
+  .row .thumb, #all-rows .thumb { grid-row: 1 / 3; height: 72px; }
+  .row .arrow { grid-column: 3; grid-row: 1; }
+  .row .res { grid-column: 2 / 4; grid-row: 2; flex-wrap: wrap; }
+  .row .r-title, #all-rows .r-title { font-size: 22px; }
+  .frame { padding: 28px 18px; border-radius: 32px; } .fw, .dot { display: none; }
+  .card { border-radius: 36px; } .card .visual, .card-pair .visual { height: 270px; border-radius: 36px 36px 30px 30px; }
+  .term, .card-pair .term { inset: 22px 18px auto; padding: 14px 16px; font-size: 11px; }
+  .overlay, .card-pair .overlay { padding: 28px 24px; } .card .foot-row, .card-pair .foot-row { padding: 18px 24px 22px; }
+  .card .c-title { font-size: 26px; }
+  .panel { padding: 36px 20px; border-radius: 32px; }
+  .dots { grid-template-columns: 1fr; min-height: 0; margin-top: 32px; }
+  .dcol { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; border-left: 0; border-top: 1px dashed rgba(222, 226, 196, .25); padding: 12px 0; }
+  .dcol:first-child { border-top: 0; }
+  .dcol .dlist { min-height: 0; padding-top: 0; justify-content: flex-end; gap: 8px; }
+  .dcol .glabel { order: -1; margin: 0; padding: 0; transform: none; white-space: normal; font-size: 13px; }
   .row .thumb .num { font-size: 24px; } .row .thumb .tl { display: none; }
-  .metrics { grid-template-columns: 1fr; } .dots { grid-template-columns: repeat(2, 1fr); }
+  .metrics { grid-template-columns: 1fr; }
+  .about { padding-top: 96px; padding-bottom: 72px; gap: 40px; } .foot { padding-top: 32px; padding-bottom: 40px; }
   .cap p { padding: 0 12px; }
   .replay-head, .replay-body { padding-left: 20px; padding-right: 20px; }
 }
