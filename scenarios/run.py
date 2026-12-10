@@ -8,6 +8,7 @@
   python scenarios/run.py verify [01 02 ..] # break -> expect broken -> fix -> expect healthy -> reset
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -83,10 +84,32 @@ def do_fix(s):
     must(s, s["fix"], "fix")
 
 
+WORKERS = ("agentops-worker", "agentops-worker2")
+STOCK_LABEL_PREFIXES = ("kubernetes.io/", "beta.kubernetes.io/", "node-role.kubernetes.io/", "node.kubernetes.io/")
+
+
+def reset_nodes():
+    """Put the workers back to stock: an agent's node-level fix (label, taint, cordon) must not leak into later runs."""
+    for node in WORKERS:
+        r = subprocess.run(["kubectl", "get", "node", node, "-o", "json"], capture_output=True, text=True)
+        if r.returncode:
+            continue  # node down (scenario 32 undo restarts it)
+        meta, spec = json.loads(r.stdout)["metadata"], json.loads(r.stdout)["spec"]
+        extra = [k + "-" for k in meta.get("labels", {}) if not k.startswith(STOCK_LABEL_PREFIXES)]
+        if extra:
+            subprocess.run(["kubectl", "label", "node", node, *extra], capture_output=True)
+        for t in spec.get("taints", []):
+            if not t["key"].startswith("node.kubernetes.io/"):  # leave kubelet-managed taints alone
+                subprocess.run(["kubectl", "taint", "node", node, f"{t['key']}:{t['effect']}-"], capture_output=True)
+        if spec.get("unschedulable"):
+            subprocess.run(["kubectl", "uncordon", node], capture_output=True)
+
+
 def do_reset(s):
     if s.get("undo"):
         sh(s, s["undo"], strict=False)
     sh(s, 'kubectl delete ns "$NS" --ignore-not-found --wait=true --timeout=120s >/dev/null', strict=False)
+    reset_nodes()
 
 
 def verify(ids):

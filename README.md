@@ -26,11 +26,18 @@ two faults at once, traps where nothing is broken, a "just delete the namespace"
 failures (cordon, a worker going down, NoExecute taint, a drain blocked by a PodDisruptionBudget).
 `scenarios/run.py verify` proves each one breaks and that its reference fix heals it.
 
-## Results so far
+## Results
 
-Gemini 3.5 Flash-Lite (free tier), plan → act: **32 of 34** scenario runs passed. The full
-plan-act vs reflect comparison over all 35 scenarios is in progress (the free tier allows 500
-requests a day); the site updates as runs complete.
+Gemini 3.5 Flash-Lite (free tier), one run per scenario and mode, all 35 scenarios:
+
+| Mode | Passed | Avg steps | Avg tokens | Avg time |
+|---|---|---|---|---|
+| plan → act | **32 / 35** | 11.3 | 43k | 83 s |
+| plan → act → reflect | **34 / 35** | 14.0 | 66k | 110 s |
+
+Reflection fixed the two plan-act misses that needed a second look (25: a Job stuck in backoff;
+29: a vague "is it healthy?" prompt), at about 24% more steps and 53% more tokens. Both modes fail
+20 (raising a ResourceQuota too little). Every run's replay is on the site.
 
 ## Run it
 

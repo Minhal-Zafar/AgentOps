@@ -52,6 +52,12 @@ def main():
                 r.decide(p[0]["id"], approved=not deny, by="auto-approver")
         except Exception as e:  # rate limits, provider outages: record and move on
             error = f"{type(e).__name__}: {e}"
+            if "PerDay" in error:  # daily free-tier cap: every further run would fail too
+                sc.do_reset(s)
+                if run_id:
+                    store.update_run(r.conn, run_id, status="error")
+                print(f"{s['id']:<28} STOPPED: daily Gemini quota used up; rerun from here tomorrow", flush=True)
+                return
         empty = {"messages": [], "steps": 0, "tokens": 0, "approvals": []}
         state = (r.state(run_id) or empty) if run_id else empty
         model = store.get_run(r.conn, run_id)["model"] if run_id else a.model
