@@ -37,7 +37,7 @@ Gemini 3.5 Flash-Lite (free tier), one run per scenario and mode, all 35 scenari
 
 Reflection fixed the two plan-act misses that needed a second look (25: a Job stuck in backoff;
 29: a vague "is it healthy?" prompt), at about 24% more steps and 53% more tokens. Both modes fail
-20 (raising a ResourceQuota too little). Every run's replay is on the site.
+20 (raising a ResourceQuota too little). The site has a step-by-step replay for each of the 35 scenarios.
 
 ## Run it
 
